@@ -7,7 +7,12 @@
 <section class="games">
 <div class="game"><h2>🎰 SLOT MAKİNESİ</h2><div class="screen" id="slot">🍒　🍋　⭐</div><button id="spin">MAKİNEYİ ÇEVİR · 100 PUAN</button><div class="result" id="slotResult">Başlamak için düğmeye bas.</div><p class="hint">3 aynı sembol: 500 puan · 2 aynı sembol: 150 puan</p></div>
 <div class="game"><h2>🎡 RULET</h2><div class="roulette-stage" id="wheel"><div class="roulette-pointer"></div><div class="roulette-face" id="rouletteFace"></div><div class="roulette-ball"></div></div><div class="roulette-legend"><span><i style="background:#c51f30"></i>KIRMIZI · 18 sayı</span><span><i style="background:#111;border:1px solid #aaa"></i>SİYAH · 18 sayı</span><span><i style="background:#078849"></i>YEŞİL · 0</span></div><div class="hint">Avrupa ruleti · 0–36</div><b>Önce rengini seç:</b><div class="bet-options"><button type="button" class="red" data-bet="KIRMIZI">🔴 KIRMIZI</button><button type="button" class="black" data-bet="SİYAH">⚫ SİYAH</button><button type="button" class="green" data-bet="YEŞİL">🟢 YEŞİL (0)</button></div><div class="hint" id="betInfo">Henüz seçim yapmadın.</div><button id="roulette">SEÇİMİMİ OYNA · 100 PUAN</button><div class="result" id="rouletteResult">Önce kırmızı, siyah veya yeşil seç.</div><p class="hint">Doğru kırmızı/siyah: +200 puan · Doğru yeşil: +500 puan. Yanlış seçim puan kazandırmaz.</p></div>
-<div class="game"><h2>🃏 KART ÇEK</h2><div class="screen" id="card"><div class="playing-card back">♛</div></div><button id="draw">KART ÇEK · 50 PUAN</button><div class="result" id="cardResult">10, J, Q veya K gelirse 100 puan.</div><p class="hint">Kart rastgele seçilir.</p></div>
+<div class="game"><h2>🃏 KART ÇEK</h2><div class="screen" id="card"><div class="playing-card back">♛</div></div>
+<b>1. Renk tahminin:</b><div class="bet-options"><button type="button" data-card-group="color" data-card-value="KIRMIZI" class="red">🔴 KIRMIZI</button><button type="button" data-card-group="color" data-card-value="SİYAH" class="black">⚫ SİYAH</button></div>
+<b>2. Büyük mü küçük mü?</b><div class="bet-options"><button type="button" data-card-group="size" data-card-value="KÜÇÜK">KÜÇÜK (2–6)</button><button type="button" data-card-group="size" data-card-value="BÜYÜK">BÜYÜK (8–K)</button></div>
+<b>3. Hangi sembol?</b><div class="bet-options"><button type="button" data-card-group="suit" data-card-value="♥">♥ KUPA</button><button type="button" data-card-group="suit" data-card-value="♦">♦ KARO</button><button type="button" data-card-group="suit" data-card-value="♠">♠ MAÇA</button><button type="button" data-card-group="suit" data-card-value="♣">♣ SİNEK</button></div>
+<div class="hint" id="cardPickInfo">Her bölümden bir tahmin seç.</div>
+<button id="draw">TAHMİNLERİMİ OYNA · 50 PUAN</button><div class="result" id="cardResult">Doğru renk +100 · doğru büyüklük +100 · doğru sembol +300 sanal puan. 7 nötrdür.</div></div>
 </section><div style="text-align:center"><button class="reset" id="reset">PUANLARI SIFIRLA / 10.000'E DÖN</button></div><footer class="bottom">© ŞAHANGİ CLUB · Sanal puanlı ücretsiz oyunlar</footer></main>
 <script>
 (function(){
@@ -40,16 +45,35 @@ function showPlayingCard(rank,suit,back=false){
  screen.innerHTML='<div class="playing-card '+colorClass+'"><div class="corner">'+rank+'<br>'+suit+'</div><div class="suit-big">'+suit+'</div><div class="corner bottom">'+rank+'<br>'+suit+'</div></div>';
 }
 showPlayingCard("","",true);
+const cardPicks={color:"",size:"",suit:""};
+document.querySelectorAll("[data-card-group]").forEach(button=>button.addEventListener("click",function(){
+ const group=this.dataset.cardGroup;cardPicks[group]=this.dataset.cardValue;
+ document.querySelectorAll('[data-card-group="'+group+'"]').forEach(x=>x.classList.toggle("selected",x===this));
+ el("cardPickInfo").textContent="Seçimlerin: "+(cardPicks.color||"Renk?")+" · "+(cardPicks.size||"Büyüklük?")+" · "+(cardPicks.suit||"Sembol?");
+}));
 el("draw").addEventListener("click",function(){
- const btn=this;if(btn.disabled)return;if(!spend(50)){el("cardResult").textContent="Puanın yetmiyor.";return}
+ const btn=this;if(btn.disabled)return;
+ if(!cardPicks.color||!cardPicks.size||!cardPicks.suit){el("cardResult").textContent="Önce üç bölümden de birer tahmin seç!";return}
+ if(!spend(50)){el("cardResult").textContent="Puanın yetmiyor.";return}
  btn.disabled=true;const screen=el("card");screen.classList.remove("win","reveal");screen.classList.add("card-flip");el("cardResult").textContent="52 kartlık deste karıştırılıyor...";
  const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],suits=["♠","♥","♦","♣"];
- let ticks=0;const timer=setInterval(()=>{showPlayingCard(ranks[Math.floor(Math.random()*13)],suits[Math.floor(Math.random()*4)]);ticks++},100);
- setTimeout(()=>{clearInterval(timer);const rank=ranks[Math.floor(Math.random()*13)],suit=suits[Math.floor(Math.random()*4)];
+ const timer=setInterval(()=>{showPlayingCard(ranks[Math.floor(Math.random()*13)],suits[Math.floor(Math.random()*4)]);},100);
+ setTimeout(()=>{
+ clearInterval(timer);const rank=ranks[Math.floor(Math.random()*13)],suit=suits[Math.floor(Math.random()*4)];
  screen.classList.remove("card-flip");showPlayingCard(rank,suit);screen.classList.add("reveal");
- const win=["10","J","Q","K","A"].includes(rank)?100:0;points+=win;showPoints();
- if(win){screen.classList.add("win");tone(680,.2);el("cardResult").textContent="🃏 "+rank+" "+suit+" geldi! +100 sanal puan."}
- else{tone(240,.15);el("cardResult").textContent=rank+" "+suit+" geldi. Bu kart puan kazandırmadı."}
+ const color=(suit==="♥"||suit==="♦")?"KIRMIZI":"SİYAH";
+ const size=Number(rank)>=2&&Number(rank)<=6?"KÜÇÜK":(rank==="A"||["8","9","10","J","Q","K"].includes(rank)?"BÜYÜK":"7");
+ let reward=0,details=[];
+ if(cardPicks.color===color){reward+=100;details.push("Renk doğru +100")}
+ else details.push("Renk yanlış");
+ if(size==="7")details.push("7 geldi, büyüklük tahmini nötr");
+ else if(cardPicks.size===size){reward+=100;details.push("Büyüklük doğru +100")}
+ else details.push("Büyüklük yanlış");
+ if(cardPicks.suit===suit){reward+=300;details.push("Sembol doğru +300")}
+ else details.push("Sembol yanlış");
+ points+=reward;showPoints();
+ if(reward){screen.classList.add("win");tone(680,.2)}
+ el("cardResult").textContent=rank+" "+suit+" geldi ("+color+"). "+details.join(" · ")+". Toplam: +"+reward+" sanal puan.";
  btn.disabled=false;
  },1000);
 });
