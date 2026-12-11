@@ -59,7 +59,7 @@ function validGroup(g){
  return setScore??runScore;
 }
 function partitionSelected(tiles){
- const n=tiles.length;if(n>18)return null;
+ const n=tiles.length;if(n>14){say('Açılış için en fazla 14 taşı aynı anda seç. Perlerini parça parça açabilirsin.');return null;}
  const memo=new Map();
  function solve(mask){
   if(mask===0)return {score:0,groups:[]};
