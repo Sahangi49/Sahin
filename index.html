@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><title>ŞAHANGİ CLUB</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302313,#090909 58%);color:#fff4dc;font-family:Arial,sans-serif}.wrap{max-width:960px;margin:auto;padding:18px}.head{text-align:center;padding:22px 8px}.head h1{font-size:clamp(34px,8vw,58px);letter-spacing:4px;color:#e3bd69;margin:8px}.head p{color:#c6b58e;letter-spacing:2px}.balance{display:inline-block;border:1px solid #c99b3c;border-radius:30px;padding:12px 22px;color:#f4d58b;margin:10px}.notice{background:#20190f;border:1px solid #765a2b;padding:12px;border-radius:12px;text-align:center;color:#e8d8b5;line-height:1.5}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:20px 0}.game{background:linear-gradient(145deg,#242017,#101010);border:1px solid #80612e;border-radius:18px;padding:18px;text-align:center;box-shadow:0 12px 25px #0008}.game h2{color:#e5bd68}.screen{font-size:40px;min-height:70px;padding:14px;color:#ffdf91;background:#090909;border-radius:12px;margin:12px 0}.game button,.reset{border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(135deg,#f4d995,#b98429);font-weight:bold;color:#1b1408;font-size:15px;cursor:pointer}.game button:active,.reset:active{transform:scale(.97)}.result{min-height:42px;margin:12px 0 0;color:#f4d995;line-height:1.4}.hint{font-size:13px;color:#bdb19a}.bottom{text-align:center;padding:16px;color:#948a76;font-size:12px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302313,#090909 58%);color:#fff4dc;font-family:Arial,sans-serif}.wrap{max-width:960px;margin:auto;padding:18px}.head{text-align:center;padding:22px 8px}.head h1{font-size:clamp(34px,8vw,58px);letter-spacing:4px;color:#e3bd69;margin:8px}.head p{color:#c6b58e;letter-spacing:2px}.balance{display:inline-block;border:1px solid #c99b3c;border-radius:30px;padding:12px 22px;color:#f4d58b;margin:10px}.notice{background:#20190f;border:1px solid #765a2b;padding:12px;border-radius:12px;text-align:center;color:#e8d8b5;line-height:1.5}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:20px 0}.game{background:linear-gradient(145deg,#242017,#101010);border:1px solid #80612e;border-radius:18px;padding:18px;text-align:center;box-shadow:0 12px 25px #0008}.game h2{color:#e5bd68}.screen{font-size:40px;min-height:70px;padding:14px;color:#ffdf91;background:#090909;border-radius:12px;margin:12px 0}.game button,.reset{border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(135deg,#f4d995,#b98429);font-weight:bold;color:#1b1408;font-size:15px;cursor:pointer}.game button:active,.reset:active{transform:scale(.97)}.result{min-height:42px;margin:12px 0 0;color:#f4d995;line-height:1.4}.screen.rolling{animation:reel .14s linear infinite;filter:blur(1px)}.screen.win{animation:glow .65s ease-in-out 3;box-shadow:0 0 24px #e8bd58}.game button:disabled{opacity:.65;cursor:wait}@keyframes reel{0%{transform:translateY(-3px)}50%{transform:translateY(3px)}100%{transform:translateY(-3px)}}@keyframes glow{0%,100%{box-shadow:0 0 4px #e8bd58;transform:scale(1)}50%{box-shadow:0 0 30px #ffd76a;transform:scale(1.035)}}.hint{font-size:13px;color:#bdb19a}.bottom{text-align:center;padding:16px;color:#948a76;font-size:12px}
 </style></head><body><main class="wrap"><header class="head"><h1>♛ ŞAHANGİ CLUB ♛</h1><p>ÜCRETSİZ OYUN SALONU</p><div class="balance">SANAL PUAN: <b id="points">10.000</b></div></header>
 <div class="notice"><b>SADECE EĞLENCE</b><br>Gerçek para, bahis veya nakit ödül yoktur. Puanlar sanaldır ve paraya çevrilemez.</div>
 <section class="games">
@@ -15,11 +15,19 @@ let points=10000;
 const el=id=>document.getElementById(id);
 function showPoints(){el("points").textContent=points.toLocaleString("tr-TR")}
 function spend(n){if(points<n){return false}points-=n;showPoints();return true}
+function tone(freq,duration,type="sine"){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration);o.onended=()=>ctx.close()}catch(e){}}
 el("spin").addEventListener("click",function(){
- if(!spend(100)){el("slotResult").textContent="Puanın yetmiyor. Puanları sıfırlayabilirsin.";return}
- const s=["🍒","🍋","⭐","💎","🔔"];const a=Array.from({length:3},()=>s[Math.floor(Math.random()*s.length)]);
- el("slot").textContent=a.join("　");const win=a[0]===a[1]&&a[1]===a[2]?500:(a[0]===a[1]||a[1]===a[2]||a[0]===a[2]?150:0);
- points+=win;showPoints();el("slotResult").textContent=win?"🎉 Kazandın! +"+win+" sanal puan":"Bu tur olmadı. Tekrar deneyebilirsin.";
+ const btn=this;if(!spend(100)){el("slotResult").textContent="Puanın yetmiyor. Puanları sıfırlayabilirsin.";return}
+ btn.disabled=true;const screen=el("slot");screen.classList.remove("win");screen.classList.add("rolling");el("slotResult").textContent="Makaralar dönüyor...";
+ tone(260,.18,"square");
+ const s=["🍒","🍋","⭐","💎","🔔"];
+ let ticks=0;const preview=setInterval(()=>{screen.textContent=Array.from({length:3},()=>s[Math.floor(Math.random()*s.length)]).join("　");tone(180+ticks*22,.06);ticks++},110);
+ setTimeout(()=>{clearInterval(preview);screen.classList.remove("rolling");
+ const a=Array.from({length:3},()=>s[Math.floor(Math.random()*s.length)]);screen.textContent=a.join("　");
+ const win=a[0]===a[1]&&a[1]===a[2]?500:(a[0]===a[1]||a[1]===a[2]||a[0]===a[2]?150:0);
+ points+=win;showPoints();if(win){screen.classList.add("win");tone(660,.18);setTimeout(()=>tone(880,.3),160);el("slotResult").textContent="🎉 BÜYÜK KAZANÇ! +"+win+" sanal puan";}else{tone(130,.2);el("slotResult").textContent="Bu tur olmadı. Tekrar deneyebilirsin."}
+ btn.disabled=false;
+ },1150);
 });
 el("roulette").addEventListener("click",function(){
  if(!spend(100)){el("rouletteResult").textContent="Puanın yetmiyor. Puanları sıfırlayabilirsin.";return}
