@@ -13,7 +13,7 @@ function points(t){return face(t)}
 function say(s){$('message').textContent=s}
 function drawFromWall(){return wall.pop()||null}
 function render(){
- const h=hands[0];
+ const h=hands[0];$('rackCount').textContent=h.length+' TAŞ';
  $('hand').innerHTML=h.map((t,i)=>'<button type="button" class="piece '+tileClass(t)+(selected.has(i)?' selected':'')+'" data-i="'+i+'">'+tileName(t)+'</button>').join('');
  $('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(turn!==0||finished)return;const i=Number(b.dataset.i);selected.has(i)?selected.delete(i):selected.add(i);render()});
  $('indicator').className='tile '+indicator.c;$('indicator').textContent=indicator.n;
@@ -23,7 +23,7 @@ function render(){
  $('discard').disabled=turn!==0||!canDiscard||selected.size!==1||finished;
  $('open').disabled=turn!==0||selected.size<3||finished;
  $('turn').textContent=finished?'EL BİTTİ':turn===0?'SIRA: SEN':'SIRA: '+NAMES[turn-1].toUpperCase();
- for(let i=1;i<=3;i++){$('p'+i).classList.toggle('active',turn===i);$('p'+i).textContent='🤖 '+NAMES[i-1].toUpperCase()+' · '+hands[i].length+' TAŞ'}
+ for(let i=1;i<=3;i++){const p=$('p'+i);p.classList.toggle('active',turn===i);p.innerHTML='<div class="player-name">🤖 '+NAMES[i-1].toUpperCase()+' · '+hands[i].length+' TAŞ</div><div class="opponent-rack">'+Array.from({length:Math.min(hands[i].length,12)},()=>'<i class="back-tile"></i>').join('')+'</div>'}
  $('indicatorText').textContent='OKEY: '+joker.n+' '+joker.c.toUpperCase();
 }
 function sortHand(){hands[0].sort((a,b)=>COLORS.indexOf(color(a))-COLORS.indexOf(color(b))||face(a)-face(b));selected.clear();render()}
