@@ -6,7 +6,7 @@
 <div class="notice"><b>SADECE EĞLENCE</b><br>Gerçek para, bahis veya nakit ödül yoktur. Puanlar sanaldır ve paraya çevrilemez.</div>
 <section class="games">
 <div class="game"><h2>🎰 SLOT MAKİNESİ</h2><div class="screen" id="slot">🍒　🍋　⭐</div><button id="spin">MAKİNEYİ ÇEVİR · 100 PUAN</button><div class="result" id="slotResult">Başlamak için düğmeye bas.</div><p class="hint">3 aynı sembol: 500 puan · 2 aynı sembol: 150 puan</p></div>
-<div class="game"><h2>🎡 RULET</h2><div class="screen" id="wheel">🎡</div><button id="roulette">RULETİ DÖNDÜR · 100 PUAN</button><div class="result" id="rouletteResult">0–36 arasında sayı gelir.</div><p class="hint">Yeşil 0: 500 puan · Çift sayı: 150 puan</p></div>
+<div class="game"><h2>🎡 RULET</h2><div class="screen" id="wheel">🎡</div><button id="roulette">RULETİ DÖNDÜR · 100 PUAN</button><div class="result" id="rouletteResult">Avrupa ruleti: 0–36 arasında sayı gelir.</div><p class="hint">Yeşil 0: +500 puan · Çift sayı (0 hariç): +150 puan</p></div>
 <div class="game"><h2>🃏 KART ÇEK</h2><div class="screen" id="card">🂠</div><button id="draw">KART ÇEK · 50 PUAN</button><div class="result" id="cardResult">10, J, Q veya K gelirse 100 puan.</div><p class="hint">Kart rastgele seçilir.</p></div>
 </section><div style="text-align:center"><button class="reset" id="reset">PUANLARI SIFIRLA / 10.000'E DÖN</button></div><footer class="bottom">© ŞAHANGİ CLUB · Sanal puanlı ücretsiz oyunlar</footer></main>
 <script>
@@ -33,7 +33,7 @@ el("roulette").addEventListener("click",function(){
  const btn=this;if(btn.disabled)return;if(!spend(100)){el("rouletteResult").textContent="Puanın yetmiyor.";return}
  btn.disabled=true;const w=el("wheel");w.classList.remove("win");w.classList.add("wheel-spin");el("rouletteResult").textContent="Rulet dönüyor...";
  let t=0;const timer=setInterval(()=>{w.textContent=Math.floor(Math.random()*37);t++},80);
- setTimeout(()=>{clearInterval(timer);w.classList.remove("wheel-spin");const n=Math.floor(Math.random()*37),color=n===0?"YEŞİL":n%2===0?"SİYAH":"KIRMIZI";w.textContent=n+" · "+color;
+ setTimeout(()=>{clearInterval(timer);w.classList.remove("wheel-spin");const n=Math.floor(Math.random()*37);const redNumbers=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];const color=n===0?"YEŞİL":redNumbers.includes(n)?"KIRMIZI":"SİYAH";w.textContent=n+" · "+color;
  const win=n===0?500:n%2===0?150:0;points+=win;showPoints();if(win){w.classList.add("win");tone(720,.25)}el("rouletteResult").textContent=win?"🎉 +"+win+" sanal puan kazandın!":"Bu tur puan getirmedi.";btn.disabled=false;
  },1400);
 });
