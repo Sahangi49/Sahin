@@ -15,7 +15,18 @@ function drawFromWall(){return wall.pop()||null}
 function render(){
  const h=hands[0];$('rackCount').textContent=h.length+' TAŞ';
  $('hand').innerHTML=h.map((t,i)=>'<button type="button" class="piece '+tileClass(t)+(selected.has(i)?' selected':'')+'" data-i="'+i+'">'+tileName(t)+'</button>').join('');
- $('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(turn!==0||finished)return;const i=Number(b.dataset.i);selected.has(i)?selected.delete(i):selected.add(i);render()});
+ let dragFrom=null;
+ $('hand').querySelectorAll('[data-i]').forEach(b=>{
+   b.onclick=()=>{if(turn!==0||finished)return;const i=Number(b.dataset.i);selected.has(i)?selected.delete(i):selected.add(i);render()};
+   b.addEventListener('pointerdown',e=>{dragFrom=Number(b.dataset.i);b.setPointerCapture(e.pointerId)});
+   b.addEventListener('pointerup',e=>{
+     if(dragFrom===null)return;
+     const target=document.elementFromPoint(e.clientX,e.clientY);
+     const tile=target&&target.closest('#hand [data-i]');
+     if(tile){const to=Number(tile.dataset.i);if(to!==dragFrom){const moved=hands[0].splice(dragFrom,1)[0];hands[0].splice(to,0,moved);selected.clear();render()}}
+     dragFrom=null;
+   });
+ });
  $('indicator').className='tile '+indicator.c;$('indicator').textContent=indicator.n;
  const top=discardPile[discardPile.length-1];$('last').className='tile '+(top?tileClass(top):'');$('last').textContent=top?tileName(top):'—';
  $('melds').innerHTML=table.map(g=>'<div class="meld">'+g.map(t=>'<div class="piece '+tileClass(t)+'">'+tileName(t)+'</div>').join('')+'</div>').join('');
