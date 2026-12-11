@@ -1,1 +1,20 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08291f"><title>ŞAHANGİ · 101 OKEY</title><link rel="stylesheet" href="okey.css"></head><body><header><b>♛ ŞAHANGİ CLUB · 101 OKEY</b><a href="./index.html">ANA SALON</a></header><main><div class="stats"><span id="turn">SIRA: SEN</span><span id="indicatorText">GÖSTERGE</span></div><section class="table"><div class="players"><div id="p1">🤖 ALİ</div><div id="p2">🤖 AYŞE</div><div id="p3">🤖 MEHMET</div></div><div class="center"><div><small>GÖSTERGE</small><div id="indicator" class="tile">?</div></div><button id="draw" class="stack">KAPALI TAŞ ÇEK</button><div><small>SON ATILAN</small><div id="last" class="tile">—</div></div></div><div id="melds"></div><p id="message">Kapalı desteden taş çekerek başla.</p></section><section class="rack"><div id="hand"></div></section><nav><button id="sort">TAŞLARI DİZ</button><button id="open">101 AÇ</button><button id="discard" disabled>TAŞ AT</button><button id="restart">YENİ EL</button></nav><p class="hint">Sıran geldiğinde taş çek. Geçerli perlerini seçip 101 açabilir, ardından bir taş atabilirsin. Son atılan taşa dokunarak onu çekebilirsin.</p></main><script src="okey.js"></script></body></html>
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08291f"><title>ŞAHANGİ · 101 OKEY</title><link rel="stylesheet" href="okey.css"></head>
+<body><header><b>♛ ŞAHANGİ CLUB · 101 OKEY</b><a href="./index.html">ANA SALON</a></header>
+<main><div class="stats"><span id="turn">SIRA: SEN</span><span id="indicatorText">OKEY</span></div>
+<section class="table">
+ <div class="opponents">
+  <div class="player" id="p2"><div class="player-name">🤖 AYŞE</div><div class="opponent-rack"></div></div>
+  <div class="side-players"><div class="player" id="p1"><div class="player-name">🤖 ALİ</div><div class="opponent-rack"></div></div><div class="player" id="p3"><div class="player-name">🤖 MEHMET</div><div class="opponent-rack"></div></div></div>
+ </div>
+ <div class="center">
+  <div class="indicator-box"><small>GÖSTERGE</small><div id="indicator" class="tile">?</div></div>
+  <div class="middle-play"><div class="deck-stack" aria-label="Kapalı taş destesi"><i></i><i></i><i></i></div><button id="draw" class="stack">KAPALI TAŞ ÇEK</button></div>
+  <div class="indicator-box"><small>SON ATILAN</small><div id="last" class="tile">—</div></div>
+ </div>
+ <div id="melds"></div><p id="message">Taşlar dağıtılıyor...</p>
+</section>
+<section class="rack-area"><div class="rack-title">♛ SENİN ISTAKAN <span id="rackCount">22 TAŞ</span></div><div class="rack"><div id="hand"></div></div></section>
+<nav><button id="sort">TAŞLARI DİZ</button><button id="open">101 AÇ</button><button id="discard" disabled>TAŞ AT</button><button id="restart">YENİ EL</button></nav>
+<p class="hint">Taş çekmek için kapalı desteye veya son atılan taşa dokun. Taşlarını seçip 101 açabilir, seçtiğin tek taşı atabilirsin.</p></main>
+<script src="okey.js"></script></body></html>
