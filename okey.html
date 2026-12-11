@@ -1,20 +1,30 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08291f"><title>ŞAHANGİ · 101 OKEY</title><link rel="stylesheet" href="okey.css"></head>
-<body><header><b>♛ ŞAHANGİ CLUB · 101 OKEY</b><a href="./index.html">ANA SALON</a></header>
-<main><div class="stats"><span id="turn">SIRA: SEN</span><span id="indicatorText">OKEY</span></div>
-<section class="table">
- <div class="opponents">
-  <div class="player" id="p2"><div class="player-name">🤖 AYŞE</div><div class="opponent-rack"></div></div>
-  <div class="side-players"><div class="player" id="p1"><div class="player-name">🤖 ALİ</div><div class="opponent-rack"></div></div><div class="player" id="p3"><div class="player-name">🤖 MEHMET</div><div class="opponent-rack"></div></div></div>
- </div>
- <div class="center">
-  <div class="indicator-box"><small>GÖSTERGE</small><div id="indicator" class="tile">?</div></div>
-  <div class="middle-play"><div class="deck-stack" aria-label="Kapalı taş destesi"><i></i><i></i><i></i></div><button id="draw" class="stack">KAPALI TAŞ ÇEK</button></div>
-  <div class="indicator-box"><small>SON ATILAN</small><div id="last" class="tile">—</div></div>
- </div>
- <div id="melds"></div><p id="message">Taşlar dağıtılıyor...</p>
-</section>
-<section class="rack-area"><div class="rack-title">♛ SENİN ISTAKAN <span id="rackCount">22 TAŞ</span></div><div class="rack"><div id="hand"></div></div></section>
-<nav><button id="sort">TAŞLARI DİZ</button><button id="open">101 AÇ</button><button id="discard" disabled>TAŞ AT</button><button id="restart">YENİ EL</button></nav>
-<p class="hint">Taş çekmek için kapalı desteye veya son atılan taşa dokun. Taşlarını seçip 101 açabilir, seçtiğin tek taşı atabilirsin.</p></main>
-<script src="okey.js"></script></body></html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#123c2b"><title>ŞahAngi 101 Okey</title><link rel="stylesheet" href="okey.css"></head>
+<body>
+<header class="topbar"><a class="back" href="./index.html">‹</a><div class="brand"><b>ŞAHANGİ</b><small>101 OKEY MASASI</small></div><div class="table-info"><span>MASA 101</span><b>●</b></div></header>
+<main>
+ <div class="game-status"><span id="turn">SIRA: SEN</span><span id="indicatorText">OKEY</span><span>101</span></div>
+ <section class="table">
+  <div class="table-logo">ŞAHANGİ <small>101 OKEY</small></div>
+  <div class="opponents">
+   <div class="player" id="p2"><div class="player-name">🤖 AYŞE</div><div class="opponent-rack"></div></div>
+   <div class="side-players">
+    <div class="player" id="p1"><div class="player-name">🤖 ALİ</div><div class="opponent-rack"></div></div>
+    <div class="player" id="p3"><div class="player-name">🤖 MEHMET</div><div class="opponent-rack"></div></div>
+   </div>
+  </div>
+  <div class="center">
+   <div class="indicator-box"><small>GÖSTERGE</small><div id="indicator" class="tile">?</div></div>
+   <div class="middle-play"><button id="draw" class="stack"><span class="deck-stack"><i></i><i></i><i></i></span><b>TAŞ ÇEK</b></button></div>
+   <div class="indicator-box"><small>YERDEKİ TAŞ</small><button id="last" class="tile last-tile">—</button></div>
+  </div>
+  <div class="table-play"><div class="play-label">AÇILAN PERLER</div><div id="melds"></div></div>
+  <p id="message">Taşlarını sırala, perlerini oluştur ve oyuna başla.</p>
+ </section>
+ <section class="rack-area">
+  <div class="rack-heading"><div><b>ISTAKAN</b><small>Taşları sürükleyerek sırala</small></div><span id="rackCount">22 TAŞ</span></div>
+  <div class="rack"><div class="rack-rail"></div><div id="hand"></div></div>
+ </section>
+ <nav class="game-actions"><button id="sort">DÜZENLE</button><button id="open">101 AÇ</button><button id="discard" disabled>TAŞ AT</button><button id="restart">YENİ EL</button></nav>
+ <div class="bottom-note">Taşı sürükleyerek ıstakada yerini değiştir. Per açmak için taşları seçip 101 AÇ'a bas.</div>
+</main><script src="okey.js"></script></body></html>
