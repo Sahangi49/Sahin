@@ -1,1 +1,139 @@
-(()=>{const C=['red','blue','black','yellow'];let wall=[],hand=[],indicator,okey,last=null,selected=new Set(),drawn=false,opened=false,turn=0,melds=[];const $=id=>document.getElementById(id);function deck(){let a=[];for(let k=0;k<2;k++)for(let c of C)for(let n=1;n<=13;n++)a.push({c,n});a.push({c:'fake',n:0},{c:'fake',n:0});for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function face(t){return t.c==='fake'?'★':t.n}function render(){ $('hand').innerHTML=hand.map((t,i)=>'<div class="piece '+t.c+(selected.has(i)?' selected':'')+'" data-i="'+i+'">'+face(t)+'</div>').join('');$('hand').querySelectorAll('.piece').forEach(x=>x.onclick=()=>{if(turn!==0)return;let i=Number(x.dataset.i);selected.has(i)?selected.delete(i):selected.add(i);render()});$('indicator').className='tile '+indicator.c;$('indicator').textContent=indicator.n;$('last').className='tile '+(last?last.c:'');$('last').textContent=last?face(last):'—';$('melds').innerHTML=melds.map(g=>'<div class="meld">'+g.map(t=>'<div class="piece '+t.c+'">'+face(t)+'</div>').join('')+'</div>').join('');$('discard').disabled=!drawn||selected.size!==1||turn!==0;$('turn').textContent=turn===0?'SIRA: SEN':'SIRA: '+['','ALİ','AYŞE','MEHMET'][turn];for(let i=1;i<=3;i++)$('p'+i).classList.toggle('active',turn===i)}function say(s){$('message').textContent=s}function sort(){hand.sort((a,b)=>C.indexOf(a.c)-C.indexOf(b.c)||a.n-b.n);selected.clear();render()}function start(){wall=deck();hand=wall.splice(0,22);wall.splice(0,63);indicator=wall.pop();if(indicator.c==='fake')indicator=wall.pop();okey={c:indicator.c,n:indicator.n===13?1:indicator.n+1};last=null;drawn=false;opened=false;turn=0;melds=[];sort();say('Gösterge '+indicator.n+' · Okey '+okey.n+' '+okey.c)}function valid(g){if(g.length<3||g.length>13)return false;let real=g.filter(t=>!(t.c===okey.c&&t.n===okey.n)&&t.c!=='fake');if(!real.length)return false;if(real.every(t=>t.n===real[0].n)&&new Set(real.map(t=>t.c)).size===real.length&&g.length<=4)return true;if(!real.every(t=>t.c===real[0].c))return false;let nums=real.map(t=>t.n).sort((a,b)=>a-b);return new Set(nums).size===nums.length&&nums[nums.length-1]-nums[0]+1<=g.length}function openMeld(){let ids=[...selected],g=ids.map(i=>hand[i]);let pts=g.reduce((s,t)=>s+(t.c===okey.c&&t.n===okey.n?okey.n:t.n),0);if(!valid(g)){say('Seçtiğin taşlar geçerli bir per oluşturmuyor.');return}if(!opened&&pts<101){say('Seçtiğin per '+pts+' puan. Açılış için toplam 101 gerekli; birden fazla per grubunu birlikte seçmelisin.');return}opened=true;melds.push(g);hand=hand.filter((t,i)=>!selected.has(i));selected.clear();render();say('Per masaya açıldı.')}function draw(fromLast){if(turn!==0||drawn)return;let t=fromLast?last:wall.pop();if(!t){say('Deste bitti. Yeni el başlat.');return}if(fromLast)last=null;hand.push(t);drawn=true;selected.clear();render();say('Taş çektin. Per açabilir veya bir taş atabilirsin.')}function discard(){if(!drawn||selected.size!==1||turn!==0)return;let i=[...selected][0];last=hand.splice(i,1)[0];selected.clear();drawn=false;if(hand.length===0){say('Tebrikler, eli bitirdin!');render();return}turn=1;render();setTimeout(cpu,850)}function cpu(){if(turn===0)return;let p=turn;let t=wall.pop();if(!t){say('Deste bitti. Yeni el başlat.');return}last=t;turn=p===3?0:p+1;render();say(['','Ali','Ayşe','Mehmet'][p]+' oynadı. Sıra sende. Son atılan taşı almak için ona dokun.')} $('draw').onclick=()=>draw(false);$('last').onclick=()=>{if(last&&!drawn&&turn===0)draw(true)};$('sort').onclick=sort;$('open').onclick=openMeld;$('discard').onclick=discard;$('restart').onclick=start;start()})();
+(()=> {
+const COLORS=['red','blue','black','yellow'], NAMES=['Ali','Ayşe','Mehmet'];
+const $=id=>document.getElementById(id);
+let wall=[], hands=[[],[],[],[]], indicator, joker, discardPile=[], table=[], selected=new Set(), turn=0, canDiscard=false, hasDrawn=false, opened=[false,false,false,false], finished=false;
+const face=t=>t.fake?indicator.n:t.n;
+const color=t=>t.fake?indicator.c:t.c;
+const isJoker=t=>!t.fake&&t.c===joker.c&&t.n===joker.n;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeWall(){const a=[];for(let d=0;d<2;d++)for(const c of COLORS)for(let n=1;n<=13;n++)a.push({c,n});a.push({fake:true,c:'fake',n:0},{fake:true,c:'fake',n:0});return shuffle(a)}
+function tileName(t){return t.fake?'★':String(t.n)}
+function tileClass(t){return t.fake?'fake':t.c}
+function points(t){return face(t)}
+function say(s){$('message').textContent=s}
+function drawFromWall(){return wall.pop()||null}
+function render(){
+ const h=hands[0];
+ $('hand').innerHTML=h.map((t,i)=>'<button type="button" class="piece '+tileClass(t)+(selected.has(i)?' selected':'')+'" data-i="'+i+'">'+tileName(t)+'</button>').join('');
+ $('hand').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(turn!==0||finished)return;const i=Number(b.dataset.i);selected.has(i)?selected.delete(i):selected.add(i);render()});
+ $('indicator').className='tile '+indicator.c;$('indicator').textContent=indicator.n;
+ const top=discardPile[discardPile.length-1];$('last').className='tile '+(top?tileClass(top):'');$('last').textContent=top?tileName(top):'—';
+ $('melds').innerHTML=table.map(g=>'<div class="meld">'+g.map(t=>'<div class="piece '+tileClass(t)+'">'+tileName(t)+'</div>').join('')+'</div>').join('');
+ $('draw').disabled=turn!==0||hasDrawn||finished;
+ $('discard').disabled=turn!==0||!canDiscard||selected.size!==1||finished;
+ $('open').disabled=turn!==0||selected.size<3||finished;
+ $('turn').textContent=finished?'EL BİTTİ':turn===0?'SIRA: SEN':'SIRA: '+NAMES[turn-1].toUpperCase();
+ for(let i=1;i<=3;i++){$('p'+i).classList.toggle('active',turn===i);$('p'+i).textContent='🤖 '+NAMES[i-1].toUpperCase()+' · '+hands[i].length+' TAŞ'}
+ $('indicatorText').textContent='OKEY: '+joker.n+' '+joker.c.toUpperCase();
+}
+function sortHand(){hands[0].sort((a,b)=>COLORS.indexOf(color(a))-COLORS.indexOf(color(b))||face(a)-face(b));selected.clear();render()}
+function start(){
+ wall=makeWall();hands=[[],[],[],[]];for(let i=0;i<22;i++)hands[0].push(wall.pop());for(let p=1;p<4;p++)for(let i=0;i<21;i++)hands[p].push(wall.pop());
+ indicator=wall.pop();if(indicator.fake){indicator=wall.pop()}joker={c:indicator.c,n:indicator.n===13?1:indicator.n+1};
+ discardPile=[];table=[];selected.clear();turn=0;hasDrawn=true;canDiscard=true;opened=[false,false,false,false];finished=false;
+ sortHand();say('Taşlar dağıtıldı. Sen 22 taşla başlıyorsun; ilk hamlende taş çekmeden bir taş atabilirsin.');
+}
+function validGroup(g){
+ if(g.length<3||g.length>13)return null;
+ const wild=g.filter(isJoker).length, fixed=g.filter(t=>!isJoker(t));
+ if(fixed.some(t=>t.fake)){} 
+ if(fixed.length===0)return null;
+ const nums=fixed.map(face), cols=fixed.map(color);
+ let setScore=null,runScore=null;
+ if(new Set(nums).size===1&&new Set(cols).size===fixed.length&&fixed.length<=4&&g.length<=4){
+   setScore=nums[0]*g.length;
+ }
+ if(new Set(cols).size===1){
+   const sorted=[...nums].sort((a,b)=>a-b);
+   if(new Set(sorted).size===sorted.length){
+     for(let start=1;start<=14-g.length;start++){
+       const seq=Array.from({length:g.length},(_,i)=>start+i);
+       if(sorted.every(n=>seq.includes(n))&&seq.filter(n=>!sorted.includes(n)).length===wild){
+         runScore=seq.reduce((a,b)=>a+b,0);break;
+       }
+     }
+   }
+ }
+ if(setScore===null&&runScore===null)return null;
+ if(setScore!==null&&runScore!==null)return Math.max(setScore,runScore);
+ return setScore??runScore;
+}
+function partitionSelected(tiles){
+ const n=tiles.length;if(n>18)return null;
+ const memo=new Map();
+ function solve(mask){
+  if(mask===0)return {score:0,groups:[]};
+  if(memo.has(mask))return memo.get(mask);
+  let first=0;while(!(mask&(1<<first)))first++;
+  let best=null;
+  const rest=mask&~(1<<first);
+  for(let sub=mask;sub;sub=(sub-1)&mask){
+   if(!(sub&(1<<first)))continue;
+   const ids=[];for(let i=0;i<n;i++)if(sub&(1<<i))ids.push(i);
+   if(ids.length<3)continue;
+   const group=ids.map(i=>tiles[i]),score=validGroup(group);
+   if(score===null)continue;
+   const tail=solve(mask^sub);if(!tail)continue;
+   const candidate={score:score+tail.score,groups:[group,...tail.groups]};
+   if(!best||candidate.score>best.score)best=candidate;
+  }
+  memo.set(mask,best);return best;
+ }
+ return solve((1<<n)-1);
+}
+function openSelected(){
+ const ids=[...selected].sort((a,b)=>a-b),tiles=ids.map(i=>hands[0][i]);
+ const partition=partitionSelected(tiles);
+ if(!partition){say('Seçtiğin taşlar geçerli perlere ayrılamıyor. Her per en az 3 taş olmalı.');return}
+ if(!opened[0]&&partition.score<101){say('Perlerin toplamı '+partition.score+' puan. İlk açılış için en az 101 gerekiyor.');return}
+ opened[0]=true;table.push(...partition.groups);
+ const remove=new Set(ids);hands[0]=hands[0].filter((t,i)=>!remove.has(i));selected.clear();
+ canDiscard=hasDrawn;render();say('Perlerin masaya açıldı: '+partition.score+' puan. Şimdi bir taş at.');
+}
+function takeDiscard(){
+ if(turn!==0||hasDrawn||finished)return;
+ const t=discardPile.pop();if(!t)return;
+ hands[0].push(t);hasDrawn=true;canDiscard=true;selected.clear();sortHand();say('Yerdeki taşı aldın. Bir taş atarak sıranı bitir.');
+}
+function draw(){
+ if(turn!==0||hasDrawn||finished)return;
+ const t=drawFromWall();if(!t){say('Kapalı deste bitti. Yeni el başlat.');return}
+ hands[0].push(t);hasDrawn=true;canDiscard=true;selected.clear();sortHand();say('Taş çektin. İstersen 101 aç, sonra bir taş at.');
+}
+function discard(){
+ if(turn!==0||!canDiscard||selected.size!==1||finished)return;
+ const i=[...selected][0],t=hands[0].splice(i,1)[0];discardPile.push(t);selected.clear();hasDrawn=false;canDiscard=false;
+ if(hands[0].length===0){finished=true;render();say('Tebrikler! Elini bitirdin.');return}
+ turn=1;render();say('Taşını attın. Rakipler oynuyor...');
+ setTimeout(cpuTurn,650);
+}
+function tileStrength(hand,i){
+ const t=hand[i],n=face(t),c=color(t);if(isJoker(t))return 100;
+ let score=0;
+ for(let j=0;j<hand.length;j++){if(i===j)continue;const u=hand[j],un=face(u),uc=color(u);
+  if(un===n&&uc!==c)score+=5;
+  if(uc===c&&Math.abs(un-n)===1)score+=4;
+  if(uc===c&&Math.abs(un-n)===2)score+=2;
+ }
+ return score;
+}
+function cpuTurn(){
+ if(finished)return;
+ const p=turn;if(p===0)return;
+ const top=discardPile[discardPile.length-1];
+ let take=false;
+ if(top){const before=hands[p].reduce((s,t,i)=>s+tileStrength(hands[p],i),0);const after=hands[p].concat(top).reduce((s,t,i)=>s+tileStrength(hands[p].concat(top),i),0);take=after>before+3}
+ const t=take?discardPile.pop():drawFromWall();
+ if(!t){finished=true;render();say('Deste bitti. Yeni el başlat.');return}
+ hands[p].push(t);
+ let weakest=0,min=Infinity;
+ for(let i=0;i<hands[p].length;i++){const v=tileStrength(hands[p],i);if(v<min){min=v;weakest=i}}
+ const thrown=hands[p].splice(weakest,1)[0];discardPile.push(thrown);
+ if(hands[p].length===0){finished=true;render();say(NAMES[p-1]+' eli bitirdi. Yeni el başlat.');return}
+ turn=p===3?0:p+1;render();
+ if(turn===0){say(NAMES[p-1]+' oynadı. Sıra sende: kapalıdan taş çek veya son atılan taşı al.')}
+ else setTimeout(cpuTurn,550);
+}
+$('draw').onclick=draw;$('last').onclick=takeDiscard;$('sort').onclick=sortHand;$('open').onclick=openSelected;$('discard').onclick=discard;$('restart').onclick=start;
+start();
+})();
