@@ -37,7 +37,34 @@ function render(){
  for(let i=1;i<=3;i++){const p=$('p'+i);p.classList.toggle('active',turn===i);p.innerHTML='<div class="player-name">🤖 '+NAMES[i-1].toUpperCase()+' · '+hands[i].length+' TAŞ</div><div class="opponent-rack">'+Array.from({length:Math.min(hands[i].length,12)},()=>'<i class="back-tile"></i>').join('')+'</div>'}
  $('indicatorText').textContent='OKEY: '+joker.n+' '+joker.c.toUpperCase();
 }
-function sortHand(){hands[0].sort((a,b)=>COLORS.indexOf(color(a))-COLORS.indexOf(color(b))||face(a)-face(b));selected.clear();render()}
+function sortHand(){
+ const h=hands[0],used=new Set(),groups=[];
+ // Aynı renkte ardışık sayılardan oluşan serileri bul.
+ for(const c of COLORS){
+  const ids=h.map((t,i)=>({t,i})).filter(x=>!x.t.fake&&!isJoker(x.t)&&x.t.c===c).sort((a,b)=>a.t.n-b.t.n);
+  let run=[];
+  const flush=()=>{if(run.length>=3){groups.push(run.map(x=>x.i));run.forEach(x=>used.add(x.i));}run=[]};
+  for(const x of ids){if(run.length&&x.t.n!==run[run.length-1].t.n+1)flush();run.push(x)}
+  flush();
+ }
+ // Farklı renklerde aynı sayıdan oluşan perleri bul.
+ for(let n=1;n<=13;n++){
+  const ids=h.map((t,i)=>({t,i})).filter(x=>!x.t.fake&&!isJoker(x.t)&&x.t.n===n&&!used.has(x.i));
+  const unique=[],seen=new Set();
+  for(const x of ids){if(!seen.has(x.t.c)){unique.push(x);seen.add(x.t.c)}}
+  if(unique.length>=3){groups.push(unique.map(x=>x.i));unique.forEach(x=>used.add(x.i))}
+ }
+ const leftovers=h.map((t,i)=>({t,i})).filter(x=>!used.has(x.i)).sort((a,b)=>{
+  const ca=COLORS.indexOf(a.t.c),cb=COLORS.indexOf(b.t.c);
+  return ca-cb||(a.t.n||0)-(b.t.n||0);
+ });
+ groups.sort((a,b)=>b.length-a.length);
+ const ordered=[];
+ groups.forEach(g=>{g.forEach(i=>ordered.push(h[i]));ordered.push(null)});
+ leftovers.forEach(x=>ordered.push(x.t));
+ hands[0]=ordered.filter(Boolean);
+ selected.clear();render();
+}
 function start(){
  wall=makeWall();hands=[[],[],[],[]];for(let i=0;i<22;i++)hands[0].push(wall.pop());for(let p=1;p<4;p++)for(let i=0;i<21;i++)hands[p].push(wall.pop());
  indicator=wall.pop();if(indicator.fake){indicator=wall.pop()}joker={c:indicator.c,n:indicator.n===13?1:indicator.n+1};
