@@ -38,32 +38,45 @@ function render(){
  $('indicatorText').textContent='OKEY: '+joker.n+' '+joker.c.toUpperCase();
 }
 function sortHand(){
- const h=hands[0],used=new Set(),groups=[];
- // Aynı renkte ardışık sayılardan oluşan serileri bul.
+ const h=hands[0], candidates=[];
+ const add=ids=>{if(ids.length<3)return;const score=validGroup(ids.map(i=>h[i]));if(score!==null)candidates.push({ids:[...ids],score})};
+ // Tüm olası ardışık renk serilerini bul.
  for(const c of COLORS){
-  const ids=h.map((t,i)=>({t,i})).filter(x=>!x.t.fake&&!isJoker(x.t)&&x.t.c===c).sort((a,b)=>a.t.n-b.t.n);
-  let run=[];
-  const flush=()=>{if(run.length>=3){groups.push(run.map(x=>x.i));run.forEach(x=>used.add(x.i));}run=[]};
-  for(const x of ids){if(run.length&&x.t.n!==run[run.length-1].t.n+1)flush();run.push(x)}
-  flush();
+  const byNum=new Map();
+  h.forEach((t,i)=>{if(!t.fake&&!isJoker(t)&&t.c===c){if(!byNum.has(t.n))byNum.set(t.n,[]);byNum.get(t.n).push(i)}});
+  for(let start=1;start<=13;start++){
+   let paths=[[]];
+   for(let n=start;n<=13;n++){
+    const choices=byNum.get(n)||[];if(!choices.length)break;
+    paths=paths.flatMap(path=>choices.map(i=>[...path,i]));
+    if(paths.length>256)paths=paths.slice(0,256);
+    if(n-start+1>=3)paths.forEach(add);
+   }
+  }
  }
- // Farklı renklerde aynı sayıdan oluşan perleri bul.
+ // Aynı sayıdan, farklı renklerle oluşan gruplar.
  for(let n=1;n<=13;n++){
-  const ids=h.map((t,i)=>({t,i})).filter(x=>!x.t.fake&&!isJoker(x.t)&&x.t.n===n&&!used.has(x.i));
-  const unique=[],seen=new Set();
-  for(const x of ids){if(!seen.has(x.t.c)){unique.push(x);seen.add(x.t.c)}}
-  if(unique.length>=3){groups.push(unique.map(x=>x.i));unique.forEach(x=>used.add(x.i))}
+  const byColor=new Map();
+  h.forEach((t,i)=>{if(!t.fake&&!isJoker(t)&&t.n===n){if(!byColor.has(t.c))byColor.set(t.c,[]);byColor.get(t.c).push(i)}});
+  const colors=[...byColor.keys()];
+  function choose(pos,ids){
+   if(ids.length>=3)add(ids);
+   if(ids.length===4||pos>=colors.length)return;
+   for(let k=pos;k<colors.length;k++)for(const i of byColor.get(colors[k]))choose(k+1,[...ids,i]);
+  }
+  choose(0,[]);
  }
- const leftovers=h.map((t,i)=>({t,i})).filter(x=>!used.has(x.i)).sort((a,b)=>{
+ // Önce en uzun perleri yerleştir; taşlar çakışmasın.
+ candidates.sort((a,b)=>b.ids.length-a.ids.length||b.score-a.score);
+ const used=new Set(),groups=[];
+ for(const g of candidates)if(g.ids.every(i=>!used.has(i))){g.ids.forEach(i=>used.add(i));groups.push(g.ids)}
+ const ordered=[];
+ groups.forEach(ids=>ids.forEach(i=>ordered.push(h[i])));
+ h.map((t,i)=>({t,i})).filter(x=>!used.has(x.i)).sort((a,b)=>{
   const ca=COLORS.indexOf(a.t.c),cb=COLORS.indexOf(b.t.c);
   return ca-cb||(a.t.n||0)-(b.t.n||0);
- });
- groups.sort((a,b)=>b.length-a.length);
- const ordered=[];
- groups.forEach(g=>{g.forEach(i=>ordered.push(h[i]));ordered.push(null)});
- leftovers.forEach(x=>ordered.push(x.t));
- hands[0]=ordered.filter(Boolean);
- selected.clear();render();
+ }).forEach(x=>ordered.push(x.t));
+ hands[0]=ordered;selected.clear();render();
 }
 function start(){
  wall=makeWall();hands=[[],[],[],[]];for(let i=0;i<22;i++)hands[0].push(wall.pop());for(let p=1;p<4;p++)for(let i=0;i<21;i++)hands[p].push(wall.pop());
